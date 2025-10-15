@@ -1,0 +1,17 @@
+VM to VM ping
+
+ Try ping command on both VMs : ping ip-address 
+If you have any problem arises due to security reasons execute 
+
+sudo ufw disable - To disable the firewall
+
+VM to Windows ping
+
+If any problem arises while pinging VM to host, it may be due to firewall settings of Windows. Try to ping 
+after running below command as admin in windows terminal: 
+ 
+netsh advfirewall firewall add rule name="Allow ICMPv4-In" protocol=icmpv4:8,any dir=in action=allow 
+ 
+To deactivate it, Run : 
+ 
+netsh advfirewall firewall delete rule name="Allow ICMPv4-In"

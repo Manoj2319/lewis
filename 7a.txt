@@ -1,0 +1,47 @@
+run in PowerShell: 
+    Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All 
+ If the state is Enabled, Hyper-V is successfully installed.
+
+
+ Create a new VM 
+New-VM -Name Metasploitable -MemoryStartupBytes 1024MB -Generation 1 -VHDPath "C:\Virt\metasploitable.vhd" -SwitchName "Default Switch" 
+
+Start a VM 
+    Start-VM -Name Metasploitable 
+
+Connect to the VM console 
+vmconnect localhost Metasploitable 
+
+ 
+Get VM status 
+Get-VM -Name Metasploitable
+
+
+Create a checkpoint 
+Checkpoint-VM -Name Metasploitable -SnapshotName "Checkpoint1"
+
+Restore a checkpoint 
+Restore-VMCheckpoint -VMName Metasploitable -Name " Checkpoint1" 
+
+ 
+Restart a VM 
+Restart-VM -Name Metasploitable 
+
+
+Stop a VM 
+Stop-VM -Name Metasploitable 
+
+Hyper-V host settings 
+Get-VMHost 
+
+
+List all VMs 
+Get-VM 
+
+
+List all running VM's
+Get-VM | Where-Object {$_.State -eq 'Running'}
+
+Remove a VM 
+Remove-VM -Name Metasploitable 
+

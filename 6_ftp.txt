@@ -1,0 +1,77 @@
+FTP (File Transfer Protocol) 
+Step 1: Install FTP Server on VM1 
+(VM1 = server, VM2 = client) 
+On VM1: 
+sudo apt update 
+sudo apt install vsftpd -y 
+ 
+Enable and start the service: 
+sudo systemctl enable vsftpd 
+sudo systemctl start vsftpd 
+ 
+22IT011  
+62 
+ 
+ 
+ 
+ 
+Step 2: Configure vsftpd 
+Edit the config file: 
+sudo nano /etc/vsftpd.conf 
+ 
+Make sure these lines are set (uncomment or add if missing): 
+local_enable=YES 
+write_enable=YES 
+chroot_local_user=YES 
+allow_writeable_chroot=YES 
+Save (CTRL+S, CTRL+X)  
+ 
+Restart the ftp server: 
+sudo systemctl restart vsftpd 
+ 
+ 
+Step 3: Check VM1 IP Address 
+On VM1, run: 
+ip a 
+ 
+Allow firewall settings for FTP to avoid Connection timed out error. 
+sudo ufw allow 21/tcp 
+sudo ufw allow 20/tcp   # (for data transfer) 
+sudo ufw status 
+ 
+22IT011  
+63 
+ 
+ 
+ 
+ 
+Step 4: Connect from VM2 (FTP client) 
+On VM2, install ftp client: 
+sudo apt install ftp -y 
+ 
+Now connect: 
+ftp 192.168.56.103 
+Enter VM1’s username (tce) and password when prompted. 
+ 
+ 
+Step 5: FTP Commands 
+Once connected, you can use: 
+ ls → list files on VM1 
+ 
+ cd folder → change directory on VM1 
+ 
+22IT011  
+64 
+ 
+ 
+ get filename → download file from VM1 → VM2 
+ 
+ put filename → upload file from VM2 → VM1 
+ 
+ bye → exit 
+ 
+ 
+Step 6: Verify 
+ ftp_vm1.txt should now be in VM2’s current directory. 
+ 
+ ftp_vm2.txt should now be uploaded to VM1’s /home/FTP1/ directory.

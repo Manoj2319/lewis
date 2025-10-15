@@ -1,0 +1,26 @@
+ip a
+
+sudo nano /etc/network/interfaces
+
+#Loopback Interface
+auto lo
+iface lo inet loopback
+
+#Physical Interface to be used in Bridge
+allow-hotplug enpos3
+tface enpos3 inet manual
+
+#Bridge Interface
+auto br-cloud
+iface br-cloud inet static
+
+    address 10.0.2.20
+    netmask 255.255.255.0
+    gateway 10.0.2.2
+    bridge_ports enpos3
+
+systemctl restart networking
+
+route -n
+
+brctl-show

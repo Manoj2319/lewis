@@ -1,0 +1,119 @@
+Preparation on the host machine (Windows or Linux)
+
+    Create a folder to share.
+
+    Windows example: C:\VMShared
+
+    Linux example: /home/you/VMShared
+
+    Put a test file in the folder to verify later:
+
+    Example filename: 22IT011.txt
+
+    Add some text to it so you can confirm contents later.
+
+Step 1 — Enable the Shared Folder in VirtualBox (do for both VMs)
+
+    Do this while the VM is powered off.
+
+    Open VirtualBox Manager → select the VM → Settings.
+
+    Go to Shared Folders → click the + (Add New Shared Folder).
+
+    Configure the shared folder:
+
+    Folder Path: browse to the host folder (C:\VMShared or /home/you/VMShared)
+
+    Folder Name: VMShared (VirtualBox will usually show VMShared or sf_VMShared)
+
+    Check: Auto-mount
+
+    (Optional) Check Make Permanent (if available) so it persists across VM reboots.
+
+    Click OK to close the Add dialog, then OK to save VM settings.
+
+    Repeat for the second VM.
+
+Step 2 — Install required packages & VirtualBox Guest Additions (in each Ubuntu VM)
+
+    Boot the VM. Open a terminal and run:
+
+    sudo apt update
+    sudo apt install -y build-essential dkms linux-headers-$(uname -r)
+
+
+    In the VirtualBox window menu: Devices → Insert Guest Additions CD image…
+
+    Mount and run the Guest Additions installer (typical commands — paths can vary):
+
+    # If the CD auto-mounted under /media/$USER/VBOXADDITIONS_x.x.x, cd there; otherwise:
+    cd /media/$USER || cd /media
+    ls                 # look for the Guest Additions directory or CD name
+
+    # Example if the CD is mounted as /media/cdrom or /media/VBoxGuestAdditions
+    sudo sh /media/cdrom/VBoxLinuxAdditions.run
+    # or
+    sudo sh /media/$USER/VBox_GAs_*/VBoxLinuxAdditions.run
+
+
+    Reboot the VM:
+
+    sudo reboot
+
+
+    Note: Guest Additions install may output warnings/errors if headers mismatch — usually the dkms + linux-headers step fixes that.
+
+Step 3 — Verify the shared folder is auto-mounted
+
+    After boot, check the /media directory for the mounted shared folder.
+
+    List /media:
+
+    ls /media
+
+
+    You should see an item like sf_VMShared or sf_VMShared listed.
+
+    Check the shared folder contents:
+
+    ls /media/sf_VMShared
+    # or
+    ls -la /media/sf_VMShared
+
+
+    You should see 22IT011.txt (the file you created on the host).
+
+Step 4 — Fix permissions (if you get “Permission denied” when listing or accessing)
+
+    By default the shared folder is owned by root and group vboxsf. Add your user to the vboxsf group.
+
+    Add your user to the vboxsf group:
+
+    sudo usermod -aG vboxsf $USER
+
+
+    Reboot for the group change to take effect:
+
+    sudo reboot
+
+
+    After reboot, confirm you can list the folder:
+
+    ls /media/sf_VMShared
+    cat /media/sf_VMShared/22IT011.txt   # view the test file
+
+Step 5 — Transfer files between VMs using the shared folder
+
+    From VM1, create or copy a file into the shared folder:
+
+    echo "created by VM1" > ~/VM1.txt
+    cp ~/VM1.txt /media/sf_VMShared/
+
+
+    From VM2, list the shared folder to see the file from VM1:
+
+    ls /media/sf_VMShared
+    cat /media/sf_VMShared/VM1.txt
+
+
+    You can edit files in /media/sf_VMShared directly from either VM — changes will be visible to the other VM and on the host.

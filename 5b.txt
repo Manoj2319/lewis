@@ -1,0 +1,33 @@
+
+5b)
+Choose Local install media
+
+Download ubuntu server iso from the link: https://releases.ubuntu.com/16.04/ 
+
+qemu-img create -f qcow2 ubuntu_vm.qcow2 10G
+
+For storage, choose the option : 
+Select or create custom storage and  locate to the  ubuntu_vm.qcow2 path and click Forward. 
+
+
+After the long process of booting the vm 
+
+Image Resizing:
+
+Shut down the VM if it's running. 
+Resize the qcow2 image. 
+sudo qemu-img resize ubuntu_vm.qcow2 +10G
+
+qemu-img info ubuntu_vm.qcow2
+
+sudo growpart /dev/sda 1 
+sudo resize2fs /dev/sda1
+
+
+qemu-img convert -0 vdi ubuntu_vm.qcow2 ubuntu_vm.vdi -p
+
+
+qemu-img convert -0 vpc ubuntu_vm.qcow2 ubuntu_vm.vhd -p
+
+
+qemu-img convert -0 raw ubuntu_vm.qcow2 ubuntu_vm.img -p

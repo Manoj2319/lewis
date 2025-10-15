@@ -1,0 +1,67 @@
+Step 1: Install NFS Packages 
+On both VMs, update system packages first: 
+sudo apt update 
+ 
+ 
+On VM1 (Server): 
+sudo apt install nfs-kernel-server -y 
+ 
+On VM2 (Client): 
+sudo apt install nfs-common -y 
+ 
+ 
+Step 2: Create a Shared Directory on Server 
+On VM1 (Server): 
+sudo mkdir -p /mnt/sharedfolder 
+sudo chmod 777 /mnt/sharedfolder 
+ 
+This will be the folder that VM2 can access. 
+22IT011  
+58 
+ 
+ 
+Step 3: Configure NFS Exports (done in VM1) 
+Edit the exports file: 
+sudo nano /etc/exports 
+Add the following line (replace 192.168.56.0/24 with your VM network range): 
+/mnt/sharedfolder 192.168.56.0/24(rw,sync,no_subtree_check) 
+                            
+Save and exit. 
+Apply the export rules: 
+sudo exportfs -a 
+ 
+Restart NFS service: 
+sudo systemctl restart nfs-kernel-server 
+ 
+ 
+Step 4: Get Server’s IP Address 
+On VM1: 
+ip a 
+ 
+ 
+Allow firewall settings for NFS to avoid Connection timed out error. 
+sudo ufw allow from 192.168.56.0/24 to any port 2049  # Allow NFS main port 
+sudo ufw allow from 192.168.56.0/24 to any port 111  # Allow portmapper (used by NFS) 
+sudo ufw reload      # Reload firewall 
+ 
+ 
+ 
+ 
+22IT011  
+59 
+ 
+ 
+Step 5: Mount NFS Share on Client 
+On VM2 (Client): 
+sudo mkdir -p /mnt/nfsshare 
+ 
+sudo mount 192.168.1.10:/mnt/sharedfolder /mnt/nfsshare 
+ 
+ 
+Step 6: Verify File Transfer 
+On VM2: 
+cd /mnt/nfsshare 
+ 
+echo "22IT770 – VIRTUALIZATION TECHNOLOGIES LAB" > file.txt 
+ 
+Now check on VM1 (Server) inside /mnt/sharedfolder/ — the file should be there.

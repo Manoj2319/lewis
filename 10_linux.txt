@@ -1,0 +1,50 @@
+Step 1: Add Additional Storage to VM 
+ 
+1. In VirtualBox, select your VM and click Settings 
+2. Go to Storage 
+3. Click on Controller: SATA 
+4. Click the Add Hard Disk icon (+ symbol) 
+5. Choose Create new disk > Allot size > Click Finish 
+ 
+Step 2: Boot VM and Execute Commands 
+ 
+After adding the disk, boot your Ubuntu VM and open Terminal: 
+ 
+1.  Switch to root user 
+sudo -s 
+2. List all disks and partitions 
+fdisk -l 
+3. Display physical volumes 
+pvdisplay 
+4. Display volume groups 
+vgdisplay 
+5. Display logical volumes 
+Lvdisplay 
+6. Create physical volume 
+pvcreate /dev/sdb  
+7. Create LVM on the new disk 
+vgcreate demo-vg /dev/sdb  
+
+lvcreate -L 10G -n demo-lv demo-vg 
+
+8. Create filesystem and mount 
+mkfs.ext4 /dev/demo-vg/demo-lv 
+ 
+mkdir /mnt/lvm-demo 
+ 
+mount /dev/demo-vg/demo-lv /mnt/lvm-demo 
+
+9. Resize logical volume (adjust size as needed) 
+lvresize --size +12G ubuntu-vg/ubuntu-lv  # Common LV name 
+
+10. Check current disk usage 
+ 
+df -h 
+ 
+11. Resize filesystem 
+ 
+resize2fs /dev/mapper/ubuntu-vg-ubuntu-lv 
+
+12. Verify the extension 
+ 
+df -h 
